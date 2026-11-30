@@ -133,14 +133,14 @@ details li{margin:4px 0}
     <li>Ertesi gün hızlı tekrar için modu "Sadece bilmiyorum + zor" yap. Her şeye baştan bakmak istersen "Tüm kartlar". İlerleme bu cihazın tarayıcısında saklanır.</li>
     <li>Görüntüye dokun: tam ekran. Sağa/sola kaydır: kart değiştir. Klavyede Boşluk çevirir, 1-2-3 puanlar.</li>
   </ul>
-  <p>Görsel + Olgu kartları hastanın hikayesiyle sorulur. Çıkmış sorular sekmesinde doğru şık fosforlu sarı. Fotoğraflar hocaların slaytlarından; açıklamalar sonradan eklendi. Gri-mavi etiket = slayt dışı temel bilgi.</p>
+  <p>Görsel + Olgu kartları hastanın hikayesiyle sorulur. Fotoğraflar hocaların slaytlarından; açıklamalar sonradan eklendi. Gri-mavi etiket = slayt dışı temel bilgi.</p>
 </details>
 </div>
 <div id="zoom"><img alt=""></div>
 <script>
 {
 const HC={"Melis Gönülal":"#8a5a00","Meltem Türkmen":"#9d3c6b","Selcen Kundak":"#2f6f4f","Slayt dışı – temel bilgi":"#5b6b8a"};
-const KINDS=["Fotoğraf","OSCE","Sözlü","Sınav","Temel"];
+const KINDS=["Fotoğraf","OSCE","Sözlü","Temel"];
 const KLAB={"Fotoğraf":"Görsel + Olgu","Sınav":"Çıkmış soru","OSCE":"OSCE olgu","Sözlü":"Sözlü soru","Temel":"Temel bilgi"};
 let CARDS=[],queue=[],pos=0,shown=0,hint=false,done=0,doneR=[0,0,0];
 const store={get(){try{return JSON.parse(localStorage.getItem("dk_prog")||"{}")}catch(e){return {}}},set(o){try{localStorage.setItem("dk_prog",JSON.stringify(o))}catch(e){}}};
