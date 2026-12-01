@@ -75,6 +75,11 @@ select{appearance:none;-webkit-appearance:none;width:100%;font-size:16px;padding
 .why .lbl{color:inherit;opacity:.75}
 .cikb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 6px;padding:10px 12px;border-radius:12px;border:2px solid #c0392b;background:#fff;color:#c0392b;font-weight:800;font-size:15px;cursor:pointer}
 .cikb.on{background:#c0392b;color:#fff}
+.ornb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 6px;padding:14px 12px;border-radius:14px;border:2px solid #1f6f8b;background:#1f6f8b;color:#fff;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.ornb.on{background:#fff;color:#1f6f8b}
+.kind.Örnek{color:#1f6f8b}
+table.ddx{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}table.ddx th{background:#d08a00;color:#fff;text-align:left;padding:4px}table.ddx td{border-top:1px solid #e6d3a8;padding:4px;vertical-align:top}table.ddx tr:nth-child(odd) td{background:rgba(208,138,0,.08)}
+.osrc{font-size:12.5px;color:var(--mute);padding:4px 14px 0}
 .ctag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:#c0392b;color:#fff;font-size:11px;font-weight:800;letter-spacing:.3px}
 .src{margin:4px 14px 0;font-size:12.5px;font-weight:700;color:#fff;background:var(--hc);display:inline-block;padding:1px 8px;border-radius:6px}
 .navb{display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:8px}
@@ -110,6 +115,7 @@ details li{margin:4px 0}
   <select id="fd" aria-label="Konu"></select>
   <button class="iconb" id="moreb" aria-expanded="false" aria-label="Arama ve ayarlar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </div>
+<button class="ornb" id="ornb" aria-pressed="false">📝 Sözlü sınav soruları – çalışma kartları</button>
 <button class="cikb" id="cikb" aria-pressed="false">★ Sadece çıkar kartları getir</button>
 <div class="more" id="more">
   <input id="search" type="search" placeholder="Ara: Wells, BIRADS 3, Graves…" aria-label="Ara">
@@ -140,8 +146,8 @@ details li{margin:4px 0}
 <script>
 {
 const HC={"Melis Gönülal":"#8a5a00","Meltem Türkmen":"#9d3c6b","Selcen Kundak":"#2f6f4f","Slayt dışı – temel bilgi":"#5b6b8a"};
-const KINDS=["Fotoğraf","OSCE","Sözlü","Temel"];
-const KLAB={"Fotoğraf":"Görsel + Olgu","Sınav":"Çıkmış soru","OSCE":"OSCE olgu","Sözlü":"Sözlü soru","Temel":"Temel bilgi"};
+const KINDS=["Fotoğraf","OSCE","Sözlü","Temel","Örnek"];
+const KLAB={"Örnek":"Sözlü sınav sorusu","Fotoğraf":"Görsel + Olgu","Sınav":"Çıkmış soru","OSCE":"OSCE olgu","Sözlü":"Sözlü soru","Temel":"Temel bilgi"};
 let CARDS=[],queue=[],pos=0,shown=0,hint=false,done=0,doneR=[0,0,0];
 const store={get(){try{return JSON.parse(localStorage.getItem("dk_prog")||"{}")}catch(e){return {}}},set(o){try{localStorage.setItem("dk_prog",JSON.stringify(o))}catch(e){}}};
 let prog=store.get();
@@ -190,7 +196,13 @@ function render(){
   const c=queue[pos],p=prog[c.id];
   const st=p===undefined?"yeni":["bilmiyorum","zor","biliyorum"][p];
   let h=`<div class="card"><div class="top"><span><span class="kind ${c.kind}">${KLAB[c.kind]}</span>${c.cikar?`<span class="ctag">ÇIKAR</span>`:""}</span><span>${c.deck} · ${st}</span></div>${c.hoca?`<div class="src" style="--hc:${HC[c.hoca]||"var(--mute)"}">Kaynak: ${c.hoca}</div>`:""}`;
-  if(c.kind=="OSCE"){
+  if(c.kind=="Örnek"){
+    h+=`<div class="osrc">${c.src}</div>`+(c.case?`<div class="case"><span class="lbl">OLGU</span>${c.case}</div>`:"");
+    h+=(c.imgs||[]).map(x=>film(x[0],"")+`<div class="cap">${x[1]}</div>`).join("");
+    c.steps.forEach((s,i)=>{if(i>shown)return;
+      h+=`<div class="step"><span class="lbl">SORU ${i+1} / ${c.steps.length}</span><div class="sq">${s[0]}</div>${i<shown?`<div class="sa">${s[1]}</div>`:""}</div>`});
+    h+=shown<c.steps.length?flipBox("Cevabı göster"):rateBox(c);
+  }else if(c.kind=="OSCE"){
     h+=`<div class="case"><span class="lbl">OLGU</span>${c.case}</div>`;
     const fin=shown>=c.steps.length;
     if(c.front)h+=film(fin?c.img:c.front,fin?"cevap":"")+(fin?`<div class="cap">${c.cap}</div>`+legend(c):"");
@@ -214,7 +226,7 @@ function render(){
   v.innerHTML=h+`</div>`;stats();
 }
 function flip(){const c=queue[pos];if(!c)return;
-  if(c.kind=="OSCE"){if(shown<c.steps.length){shown++;render()}}else if(!shown){shown=1;render()}}
+  if(c.kind=="OSCE"||c.kind=="Örnek"){if(shown<c.steps.length){shown++;render()}}else if(!shown){shown=1;render()}}
 function top(){const y=$("#view").getBoundingClientRect().top+scrollY-8;if(scrollY>y)scrollTo({top:y})}
 function go(d){if(!queue.length)return;pos=Math.max(0,Math.min(queue.length,pos+d));shown=0;hint=false;render();top()}
 function rate(r){
@@ -238,6 +250,9 @@ document.addEventListener("click",e=>{
 $("#zoom").addEventListener("click",()=>$("#zoom").classList.remove("on"));
 ["#fk","#fd","#fh","#mode"].forEach(s=>$(s).addEventListener("change",start));
 function cikUI(on){const b=$("#cikb");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.textContent=on?`★ Çıkar kartları açık (${CARDS.filter(c=>c.cikar).length}) – tümüne dön`:`★ Sadece çıkar kartları getir (${CARDS.filter(c=>c.cikar).length})`}
+function ornUI(){const on=$("#fk").value=="Örnek",b=$("#ornb");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.textContent=on?`📝 Sözlü sınav soruları açık (${CARDS.filter(c=>c.kind=="Örnek").length}) – tüm kartlara dön`:`📝 Sözlü sınav soruları – çalışma kartları (${CARDS.filter(c=>c.kind=="Örnek").length})`}
+$("#ornb").addEventListener("click",()=>{const on=$("#fk").value!="Örnek";$("#fk").value=on?"Örnek":"*";$("#fd").value="*";if(on&&$("#cikb").classList.contains("on")){try{localStorage.setItem("dk_cikar","")}catch(e){}cikUI(false)}ornUI();start();top()});
+$("#fk").addEventListener("change",ornUI);
 $("#cikb").addEventListener("click",()=>{const on=!$("#cikb").classList.contains("on");try{localStorage.setItem("dk_cikar",on?"1":"")}catch(e){}cikUI(on);start()});
 let tmr;$("#search").addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(start,250)});
 document.addEventListener("keydown",e=>{if(["INPUT","SELECT"].includes(e.target.tagName))return;
@@ -247,7 +262,7 @@ let sx=null,sy=null;
 $("#view").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 $("#view").addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
   if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1);sx=null});
-fetch("cards.json").then(r=>r.json()).then(d=>{CARDS=d;selects();let co="";try{co=localStorage.getItem("dk_cikar")||""}catch(e){}cikUI(!!co);start()}).catch(()=>{$("#view").innerHTML=`<div class="card empty"><h2>Kartlar yüklenemedi</h2><p>Sayfayı yenile.</p></div>`});
+fetch("cards.json").then(r=>r.json()).then(d=>{CARDS=d;selects();let co="";try{co=localStorage.getItem("dk_cikar")||""}catch(e){}cikUI(!!co);ornUI();start()}).catch(()=>{$("#view").innerHTML=`<div class="card empty"><h2>Kartlar yüklenemedi</h2><p>Sayfayı yenile.</p></div>`});
 }
 </script>
 </body>
