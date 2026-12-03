@@ -197,8 +197,9 @@ function render(){
   const st=p===undefined?"yeni":["bilmiyorum","zor","biliyorum"][p];
   let h=`<div class="card"><div class="top"><span><span class="kind ${c.kind}">${KLAB[c.kind]}</span>${c.cikar?`<span class="ctag">ÇIKAR</span>`:""}</span><span>${c.deck} · ${st}</span></div>${c.hoca?`<div class="src" style="--hc:${HC[c.hoca]||"var(--mute)"}">Kaynak: ${c.hoca}</div>`:""}`;
   if(c.kind=="Örnek"){
-    h+=`<div class="osrc">${c.src}</div>`+(c.case?`<div class="case"><span class="lbl">OLGU</span>${c.case}</div>`:"");
-    h+=(c.imgs||[]).map(x=>film(x[0],"")+`<div class="cap">${x[1]}</div>`).join("");
+    const ofin=shown>=c.steps.length;
+    h+=(ofin?`<div class="osrc">${c.src}</div>`:"")+(c.case?`<div class="case"><span class="lbl">OLGU</span>${c.case}</div>`:"");
+    h+=(c.imgs||[]).map(x=>film(x[0],"")+(ofin?`<div class="cap">${x[1]}</div>`:"")).join("");
     c.steps.forEach((s,i)=>{if(i>shown)return;
       h+=`<div class="step"><span class="lbl">SORU ${i+1} / ${c.steps.length}</span><div class="sq">${s[0]}</div>${i<shown?`<div class="sa">${s[1]}</div>`:""}</div>`});
     h+=shown<c.steps.length?flipBox("Cevabı göster"):rateBox(c);
